@@ -1,0 +1,97 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AssetFrame from '../components/AssetFrame.astro';
+import BrowseObjectCard from '../components/BrowseObjectCard.astro';
+import { resolveObjectImages } from '../lib/assets';
+import { home } from '../data/home';
+import { objectsById } from '../data/objects';
+import { universes } from '../data/universes';
+
+const heroObject = objectsById.get(home.heroObjectId);
+if (!heroObject) throw new Error(`Home hero object ${home.heroObjectId} is missing from catalogue data.`);
+
+const heroImages = resolveObjectImages(heroObject);
+const heroImage = heroImages.find((item) => item.role === 'hero') ?? heroImages[0];
+
+const featuredObjects = home.featuredObjectIds.map((id) => {
+  const object = objectsById.get(id);
+  if (!object) throw new Error(`Home featured object ${id} is missing from catalogue data.`);
+  return object;
+});
+
+const homeUniverses = home.universeIds.map((id) => {
+  const universe = universes[id];
+  const anchor = objectsById.get(universe.heroObjectId);
+  if (!anchor) throw new Error(`Universe anchor ${universe.heroObjectId} is missing from catalogue data.`);
+  const images = resolveObjectImages(anchor);
+  const image = images.find((item) => item.role === 'hero') ?? images[0];
+  return { universe, anchor, image };
+});
+---
+<BaseLayout
+  title="Pop culture. Remarkable objects."
+  description="POP INDEX is a curated index of remarkable objects from pop culture, selected for their design, story and presence."
+>
+  <div class="home-page">
+    <section class="home-hero shell">
+      <div class="home-hero__copy">
+        <p class="section-kicker">{home.copy.eyebrow}</p>
+        <h1>{home.copy.headline}</h1>
+        <p class="home-deck">{home.copy.deck}</p>
+        <a class="home-primary-link plausible-event-name=Home+to+Browse" href="/objects/" data-cpw-event="home_to_browse">{home.copy.primaryCta}</a>
+      </div>
+
+      <a class="home-hero__visual plausible-event-name=Home+to+Object" href={`/objects/${heroObject.slug}/`} aria-label={`Open ${heroObject.name}`} data-cpw-event="home_to_object" data-cpw-object={heroObject.slug}>
+        {heroImage && <AssetFrame asset={heroImage} />}
+        <div class="home-hero__object-label">
+          <span>{heroObject.brand}</span>
+          <strong>{heroObject.name}</strong>
+        </div>
+      </a>
+    </section>
+
+    <section class="home-featured shell" aria-labelledby="home-featured-title">
+      <div class="home-section-heading">
+        <p class="section-kicker">{home.copy.featuredEyebrow}</p>
+        <h2 id="home-featured-title">{home.copy.featuredTitle}</h2>
+      </div>
+      <div class="home-featured-grid">
+        {featuredObjects.map((object) => <BrowseObjectCard object={object} trackingEvent="home_to_object" />)}
+      </div>
+    </section>
+
+    <section class="home-universes shell" aria-labelledby="home-universes-title">
+      <div class="home-section-heading">
+        <p class="section-kicker">{home.copy.universesEyebrow}</p>
+        <h2 id="home-universes-title">{home.copy.universesTitle}</h2>
+      </div>
+      <div class="home-universe-grid">
+        {homeUniverses.map(({ universe, anchor, image }) => (
+          <a class="home-universe-card plausible-event-name=Home+to+Universe" href={`/universes/${universe.slug}/`} data-cpw-event="home_to_universe" data-cpw-universe={universe.slug}>
+            <div class="home-universe-card__visual">
+              {image && <AssetFrame asset={image} />}
+            </div>
+            <div class="home-universe-card__copy">
+              <span>{universe.eyebrow ?? 'Universe'}</span>
+              <strong>{universe.name}</strong>
+              <em>{universe.shortDescription}</em>
+              <small>Anchor: {anchor.name}</small>
+              <b>Explore →</b>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="home-browse-entry shell">
+      <div>
+        <p class="section-kicker">{home.copy.browseEyebrow}</p>
+        <h2>{home.copy.browseTitle}</h2>
+      </div>
+      <div class="home-browse-entry__action">
+        <p>{home.copy.browseDeck}</p>
+        <a class="plausible-event-name=Home+to+Browse" href="/objects/" data-cpw-event="home_to_browse">{home.copy.browseCta}</a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

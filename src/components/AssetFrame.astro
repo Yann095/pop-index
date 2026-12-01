@@ -1,0 +1,16 @@
+---
+import { Image } from 'astro:assets';
+import type { ResolvedObjectImage } from '../lib/assets';
+interface Props { asset: ResolvedObjectImage; hero?: boolean; }
+const { asset, hero = false } = Astro.props;
+---
+<div class:list={['asset-frame', hero && 'asset-frame--hero', !asset.image && 'asset-frame--missing']}>
+  {asset.image ? (
+    <Image src={asset.image} alt={asset.alt} widths={hero ? [640, 960, 1440] : [480, 800]} sizes={hero ? '(max-width: 820px) 100vw, 58vw' : '(max-width: 820px) 100vw, 45vw'} loading={hero ? 'eager' : 'lazy'} />
+  ) : (
+    <div class="asset-missing" role="status">
+      <span>Official asset pending</span>
+      <small>{asset.file}</small>
+    </div>
+  )}
+</div>

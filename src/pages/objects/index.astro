@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BrowseObjectCard from '../../components/BrowseObjectCard.astro';
+import { browseItems } from '../../data/browse';
+import { objectsById } from '../../data/objects';
+import { universes } from '../../data/universes';
+
+const browseObjects = browseItems.map((item) => {
+  const object = objectsById.get(item.objectId);
+  if (!object) throw new Error(`Browse object ${item.objectId} is missing from catalogue data.`);
+  return { ...item, object };
+});
+---
+<BaseLayout
+  title="Objects"
+  description="Browse remarkable objects from pop culture, curated for their design, story and presence."
+>
+  <div class="browse-page">
+    <section class="browse-intro shell">
+      <p class="section-kicker">The index</p>
+      <h1>Remarkable objects.</h1>
+      <p>A curated index of design, editions and objects worth discovering.</p>
+    </section>
+
+    <section class="browse-grid shell" aria-label="Curated objects">
+      {browseObjects.map(({ object, displaySize }) => (
+        <BrowseObjectCard object={object} displaySize={displaySize} />
+      ))}
+    </section>
+
+    <section class="browse-universes shell" aria-labelledby="browse-universes-title">
+      <div class="browse-universes__heading">
+        <p class="section-kicker">Explore by universe</p>
+        <h2 id="browse-universes-title">Two ways into the collection.</h2>
+      </div>
+      <div class="browse-universe-links">
+        {[universes['pop-lives-here'], universes['retro-play']].map((universe) => (
+          <a href={`/universes/${universe.slug}/`}>
+            <span>{universe.eyebrow ?? 'Universe'}</span>
+            <strong>{universe.name}</strong>
+            <em>{universe.shortDescription}</em>
+            <b>Explore →</b>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

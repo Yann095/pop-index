@@ -1,0 +1,25 @@
+---
+import type { CatalogueObject } from '../types/catalogue';
+import { resolveObjectImages } from '../lib/assets';
+import AssetFrame from './AssetFrame.astro';
+interface Props { object: CatalogueObject; index: number; align?: 'left' | 'right'; }
+const { object, index, align = 'left' } = Astro.props;
+const hero = resolveObjectImages(object).find((item) => item.role === 'hero');
+const hasImage = Boolean(hero?.image);
+---
+<a class:list={['universe-feature', `universe-feature--${align}`, !hasImage && 'universe-feature--type']} href={`/objects/${object.slug}/`}>
+  <div class="universe-feature__visual">
+    {hero && hasImage ? <AssetFrame asset={hero} /> : (
+      <div class="universe-type-visual" aria-hidden="true">
+        <span>{String(index).padStart(2, '0')}</span>
+        <strong>{object.brand}</strong>
+      </div>
+    )}
+  </div>
+  <div class="universe-feature__copy">
+    <p class="eyebrow">Featured {String(index).padStart(2, '0')} · {object.brand}</p>
+    <h2>{object.name}</h2>
+    <p>{object.whyItsHere}</p>
+    <span class="text-link">Explore object →</span>
+  </div>
+</a>

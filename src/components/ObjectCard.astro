@@ -1,0 +1,16 @@
+---
+import type { CatalogueObject } from '../types/catalogue';
+import { resolveObjectImages } from '../lib/assets';
+import AssetFrame from './AssetFrame.astro';
+interface Props { object: CatalogueObject; }
+const { object } = Astro.props;
+const hero = resolveObjectImages(object).find((item) => item.role === 'hero') ?? resolveObjectImages(object)[0];
+---
+<a class="object-card" href={`/objects/${object.slug}/`}>
+  {hero && <AssetFrame asset={hero} />}
+  <div class="object-card__copy">
+    <p class="eyebrow">{object.brand}</p>
+    <h3>{object.name}</h3>
+    <span class="text-link">Explore object →</span>
+  </div>
+</a>

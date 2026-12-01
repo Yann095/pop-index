@@ -1,0 +1,29 @@
+---
+import type { CatalogueObject } from '../types/catalogue';
+import type { BrowseDisplaySize } from '../data/browse';
+import { resolveObjectImages } from '../lib/assets';
+import AssetFrame from './AssetFrame.astro';
+
+interface Props {
+  object: CatalogueObject;
+  displaySize?: BrowseDisplaySize;
+  trackingEvent?: string;
+}
+
+const { object, displaySize = 'standard', trackingEvent } = Astro.props;
+const resolvedImages = resolveObjectImages(object);
+const hero = resolvedImages.find((item) => item.role === 'hero') ?? resolvedImages[0];
+const plausibleTrackingClass = trackingEvent === 'home_to_object' ? 'plausible-event-name=Home+to+Object' : undefined;
+---
+<a class:list={['browse-card', `browse-card--${displaySize}`, plausibleTrackingClass]} href={`/objects/${object.slug}/`} data-cpw-event={trackingEvent} data-cpw-object={trackingEvent ? object.slug : undefined}>
+  {hero && (
+    <div class="browse-card__visual">
+      <AssetFrame asset={hero} />
+    </div>
+  )}
+  <div class="browse-card__copy">
+    <p class="eyebrow">{object.brand}</p>
+    <h2>{object.name}</h2>
+    <p class="browse-card__culture">{object.culture}</p>
+  </div>
+</a>

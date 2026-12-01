@@ -1,0 +1,20 @@
+---
+import type { CatalogueObject } from '../types/catalogue';
+import { resolveObjectImages } from '../lib/assets';
+import { Image } from 'astro:assets';
+interface Props { object: CatalogueObject; index: number; }
+const { object, index } = Astro.props;
+const hero = resolveObjectImages(object).find((item) => item.role === 'hero');
+---
+<a class="selection-row" href={`/objects/${object.slug}/`}>
+  <span class="selection-row__index">{String(index).padStart(2, '0')}</span>
+  <div class="selection-row__visual">
+    {hero?.image ? <Image src={hero.image} alt={hero.alt} widths={[240, 420]} sizes="(max-width: 820px) 28vw, 180px" loading="lazy" /> : <div class="selection-row__mark">{object.brand.slice(0, 2).toUpperCase()}</div>}
+  </div>
+  <div class="selection-row__copy">
+    <p class="eyebrow">{object.brand}</p>
+    <h3>{object.name}</h3>
+    <p>{object.whyItsHere}</p>
+  </div>
+  <span class="selection-row__arrow">→</span>
+</a>

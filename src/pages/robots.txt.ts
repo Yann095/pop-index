@@ -1,0 +1,14 @@
+export const prerender = true;
+
+export function GET({ site }: { site: URL | undefined }) {
+  if (!site) {
+    return new Response('User-agent: *\nDisallow: /\n', {
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    });
+  }
+
+  const sitemap = new URL('/sitemap.xml', site).toString();
+  return new Response(`User-agent: *\nAllow: /\n\nSitemap: ${sitemap}\n`, {
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  });
+}

@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AssetFrame from '../../components/AssetFrame.astro';
+import UniverseFeatured from '../../components/UniverseFeatured.astro';
+import UniverseSelectionRow from '../../components/UniverseSelectionRow.astro';
+import { objectsById } from '../../data/objects';
+import { universeList } from '../../data/universes';
+import { resolveObjectImages } from '../../lib/assets';
+import type { CatalogueObject, Universe } from '../../types/catalogue';
+
+export function getStaticPaths() {
+  return universeList.map((universe) => ({ params: { slug: universe.slug }, props: { universe } }));
+}
+
+interface Props { universe: Universe; }
+const { universe } = Astro.props;
+const heroObject = objectsById.get(universe.heroObjectId) as CatalogueObject;
+const heroAsset = resolveObjectImages(heroObject).find((item) => item.role === 'hero') ?? resolveObjectImages(heroObject)[0];
+const featured = universe.featuredObjectIds.map((id) => objectsById.get(id)).filter((item): item is CatalogueObject => Boolean(item));
+const featuredIds = new Set([universe.heroObjectId, ...universe.featuredObjectIds]);
+const selection = universe.objectIds.map((id) => objectsById.get(id)).filter((item): item is CatalogueObject => item !== undefined && !featuredIds.has(item.id));
+const otherUniverse = universeList.find((item) => item.id !== universe.id)!;
+---
+<BaseLayout title={universe.name} description={universe.shortDescription}>
+  <main class="universe-page">
+    <section class="universe-hero shell">
+      <div class="universe-hero__copy">
+        <p class="eyebrow">{universe.eyebrow}</p>
+        <h1>{universe.name}</h1>
+        <p class="universe-deck">{universe.shortDescription}</p>
+        <a class="universe-anchor-link" href={`/objects/${heroObject.slug}/`}>
+          <span>Anchor object</span>
+          <strong>{heroObject.name} →</strong>
+        </a>
+      </div>
+      <a class="universe-hero__visual" href={`/objects/${heroObject.slug}/`} aria-label={`Explore ${heroObject.name}`}>
+        {heroAsset && <AssetFrame asset={heroAsset} hero />}
+      </a>
+    </section>
+
+    <section class="universe-opening shell shell--narrow">
+      <p class="section-kicker">Why these objects belong together</p>
+      <p>{universe.editorialIntro}</p>
+    </section>
+
+    <section class="universe-featured shell" aria-labelledby="featured-heading">
+      <div class="universe-section-heading">
+        <p class="section-kicker">Featured objects</p>
+        <h2 id="featured-heading">Three ways into the idea.</h2>
+      </div>
+      <div class="universe-featured__stack">
+        {featured.map((object, index) => <UniverseFeatured object={object} index={index + 1} align={index % 2 === 0 ? 'left' : 'right'} />)}
+      </div>
+    </section>
+
+    <section class="universe-selection shell" aria-labelledby="selection-heading">
+      <div class="universe-section-heading universe-section-heading--selection">
+        <p class="section-kicker">Full selection</p>
+        <h2 id="selection-heading">The rest earns its place too.</h2>
+      </div>
+      <div class="selection-list">
+        {selection.map((object, index) => <UniverseSelectionRow object={object} index={index + featured.length + 1} />)}
+      </div>
+    </section>
+
+    <section class="universe-continuation shell">
+      <p class="section-kicker">Continue elsewhere</p>
+      <a href={`/universes/${otherUniverse.slug}/`}>
+        <span>Next universe</span>
+        <strong>{otherUniverse.name}</strong>
+        <em>{otherUniverse.shortDescription}</em>
+        <b>Explore →</b>
+      </a>
+    </section>
+  </main>
+</BaseLayout>
