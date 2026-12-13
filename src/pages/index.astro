@@ -51,9 +51,9 @@ const homeUniverses = home.universeIds.map((id) => {
     </section>
 
     <section class="home-featured shell" aria-labelledby="home-featured-title">
-      <div class="home-section-heading">
-        <p class="section-kicker">{home.copy.featuredEyebrow}</p>
-        <h2 id="home-featured-title">{home.copy.featuredTitle}</h2>
+      <div class="reference-section-heading">
+        <h2 id="home-featured-title">Featured objects</h2>
+        <a href="/objects/">View all objects →</a>
       </div>
       <div class="home-featured-grid">
         {featuredObjects.map((object) => <BrowseObjectCard object={object} trackingEvent="home_to_object" />)}
@@ -61,37 +61,34 @@ const homeUniverses = home.universeIds.map((id) => {
     </section>
 
     <section class="home-universes shell" aria-labelledby="home-universes-title">
-      <div class="home-section-heading">
-        <p class="section-kicker">{home.copy.universesEyebrow}</p>
-        <h2 id="home-universes-title">{home.copy.universesTitle}</h2>
+      <div class="reference-section-heading">
+        <h2 id="home-universes-title">Our universes</h2>
+        <a href="/objects/">Explore the index →</a>
       </div>
       <div class="home-universe-grid">
-        {homeUniverses.map(({ universe, anchor, image }) => (
+        {homeUniverses.map(({ universe, image }) => (
           <a class="home-universe-card plausible-event-name=Home+to+Universe" href={`/universes/${universe.slug}/`} data-cpw-event="home_to_universe" data-cpw-universe={universe.slug}>
-            <div class="home-universe-card__visual">
-              {image && <AssetFrame asset={image} />}
-            </div>
             <div class="home-universe-card__copy">
               <span>{universe.eyebrow ?? 'Universe'}</span>
               <strong>{universe.name}</strong>
               <em>{universe.shortDescription}</em>
-              <small>Anchor: {anchor.name}</small>
               <b>Explore →</b>
+            </div>
+            <div class="home-universe-card__visual">
+              {image && <AssetFrame asset={image} />}
             </div>
           </a>
         ))}
       </div>
     </section>
 
-    <section class="home-browse-entry shell">
+    <section class="home-browse-strip shell">
       <div>
-        <p class="section-kicker">{home.copy.browseEyebrow}</p>
+        <p class="section-kicker">Browse — our selection</p>
         <h2>{home.copy.browseTitle}</h2>
       </div>
-      <div class="home-browse-entry__action">
-        <p>{home.copy.browseDeck}</p>
-        <a class="plausible-event-name=Home+to+Browse" href="/objects/" data-cpw-event="home_to_browse">{home.copy.browseCta}</a>
-      </div>
+      <p>{home.copy.browseDeck}</p>
+      <a class="plausible-event-name=Home+to+Browse" href="/objects/" data-cpw-event="home_to_browse">{home.copy.browseCta}</a>
     </section>
   </div>
 </BaseLayout>
