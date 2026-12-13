@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BrowseObjectCard from '../../components/BrowseObjectCard.astro';
-import { browseItems } from '../../data/browse';
+import { browseFilters, browseItems } from '../../data/browse';
 import { objectsById } from '../../data/objects';
 import { universes } from '../../data/universes';
 
@@ -17,21 +17,40 @@ const browseObjects = browseItems.map((item) => {
 >
   <div class="browse-page">
     <section class="browse-intro shell">
-      <p class="section-kicker">The index</p>
-      <h1>Remarkable objects.</h1>
-      <p>A curated index of design, editions and objects worth discovering.</p>
+      <div>
+        <p class="section-kicker">Browse · curated index</p>
+        <h1>Remarkable objects.</h1>
+      </div>
+      <p>A wider view of the current selection — design, games, editions, music and functional pop objects chosen because the exact version matters.</p>
+    </section>
+
+    <section class="browse-toolbar shell" aria-label="Browse filters">
+      <p class="browse-toolbar__title">Browse — current selection</p>
+      <div class="browse-filter-list" role="group" aria-label="Filter objects">
+        {browseFilters.map((filter) => (
+          <button
+            class:list={['browse-filter', filter.id === 'all' && 'is-active']}
+            type="button"
+            data-filter={filter.id}
+          >
+            {filter.label}
+          </button>
+        ))}
+      </div>
     </section>
 
     <section class="browse-grid shell" aria-label="Curated objects">
-      {browseObjects.map(({ object, displaySize }) => (
-        <BrowseObjectCard object={object} displaySize={displaySize} />
+      {browseObjects.map(({ object, displaySize, filters }) => (
+        <div class="browse-grid__item" data-filters={filters.join(' ')}>
+          <BrowseObjectCard object={object} displaySize={displaySize} />
+        </div>
       ))}
     </section>
 
     <section class="browse-universes shell" aria-labelledby="browse-universes-title">
       <div class="browse-universes__heading">
         <p class="section-kicker">Explore by universe</p>
-        <h2 id="browse-universes-title">Two ways into the collection.</h2>
+        <h2 id="browse-universes-title">Two ways deeper.</h2>
       </div>
       <div class="browse-universe-links">
         {[universes['pop-lives-here'], universes['retro-play']].map((universe) => (
@@ -45,4 +64,20 @@ const browseObjects = browseItems.map((item) => {
       </div>
     </section>
   </div>
+
+  <script>
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.browse-filter'));
+    const items = Array.from(document.querySelectorAll<HTMLElement>('.browse-grid__item'));
+
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const filter = button.dataset.filter ?? 'all';
+        buttons.forEach((item) => item.classList.toggle('is-active', item === button));
+        items.forEach((item) => {
+          const filters = (item.dataset.filters ?? '').split(' ');
+          item.hidden = filter !== 'all' && !filters.includes(filter);
+        });
+      });
+    });
+  </script>
 </BaseLayout>
