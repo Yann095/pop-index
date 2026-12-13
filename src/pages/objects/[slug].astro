@@ -17,79 +17,85 @@ const { object } = Astro.props;
 const images = resolveObjectImages(object);
 const hero = images.find((image) => image.role === 'hero') ?? images[0];
 const gallery = images.filter((image) => image !== hero);
-const related = object.relatedObjectIds.map((id) => objectsById.get(id)).filter((item): item is CatalogueObject => Boolean(item)).slice(0, 3);
+const related = object.relatedObjectIds.map((id) => objectsById.get(id)).filter((item): item is CatalogueObject => Boolean(item)).slice(0, 4);
 const universe = object.universeIds[0] ? universes[object.universeIds[0]] : null;
 const price = formatPrice(object.offer);
 const availability = formatAvailability(object.offer.availability);
 ---
 <BaseLayout title={object.name} description={object.whyItsHere}>
   <article class="object-page">
-    <section class="object-hero shell">
-      <div class="object-hero__visual">
-        {hero && <AssetFrame asset={hero} hero />}
-      </div>
-      <div class="object-hero__copy">
-        <p class="eyebrow">{object.brand}</p>
-        <h1>{object.name}</h1>
-        <p class="culture-line">{object.culture}</p>
-        <div class="offer-summary" aria-label="Price and availability">
-          {price && <strong>{price}</strong>}
-          <span>{availability}</span>
+    <section class="object-top shell">
+      <p class="object-breadcrumb"><a href="/">Home</a><span>›</span><a href="/objects/">Objects</a><span>›</span>{object.name}</p>
+
+      <div class="object-hero">
+        <div class="object-gallery-panel">
+          <div class="object-hero__visual">
+            {hero && <AssetFrame asset={hero} hero />}
+          </div>
+          {gallery.length > 0 && (
+            <div class="object-thumbnails" aria-label="Object gallery">
+              {[hero, ...gallery].filter(Boolean).map((asset) => asset && <AssetFrame asset={asset} />)}
+            </div>
+          )}
+        </div>
+
+        <div class="object-hero__copy">
+          <p class="object-type">Object · {object.brand}</p>
+          <h1>{object.name}</h1>
+          <p class="culture-line">{object.culture}</p>
+
+          <div class="object-price-row">
+            {price && <strong>{price}</strong>}
+            <div>
+              <span>{availability}</span>
+              <small>{object.yearEdition}</small>
+            </div>
+          </div>
+
+          <p class="object-summary">{object.whyItsHere}</p>
+
+          <div class="object-actions">
+            <a class="merchant-link" href={object.offer.url} target="_blank" rel="sponsored noopener noreferrer" data-cpw-event="merchant_click" data-cpw-object={object.slug} data-cpw-merchant={object.offer.merchant}>View the object →</a>
+            {universe && <a class="object-universe-link" href={`/universes/${universe.slug}/`}>{universe.name} →</a>}
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="editorial shell shell--narrow">
-      <p class="section-kicker">Why it’s here</p>
-      <p class="editorial-lead">{object.whyItsHere}</p>
+    <section class="object-details shell">
+      <div class="reference-section-heading">
+        <h2>Object details</h2>
+      </div>
+      <div class="object-details__panel">
+        <div class="object-details__visual">
+          {gallery[0] ? <AssetFrame asset={gallery[0]} /> : hero && <AssetFrame asset={hero} />}
+        </div>
+        <dl class="object-details__grid">
+          <div><dt>Brand</dt><dd>{object.brand}</dd></div>
+          <div><dt>Edition</dt><dd>{object.yearEdition}</dd></div>
+          <div><dt>Specifications</dt><dd>{object.specs}</dd></div>
+          <div><dt>Status</dt><dd>{availability}</dd></div>
+          <div><dt>Merchant</dt><dd>{object.offer.merchant}</dd></div>
+          <div><dt>Verified</dt><dd>{formatVerifiedDate(object.offer.lastVerified)}</dd></div>
+        </dl>
+      </div>
     </section>
 
-    <section class="story-grid shell">
+    <section class="object-editorial shell">
       <div>
-        <p class="section-kicker">The story</p>
-        <p class="body-large">{object.cultureNote}</p>
+        <p class="section-kicker">Culture note</p>
+        <p>{object.cultureNote}</p>
       </div>
-      <aside class="display-note">
+      <aside>
         <p class="section-kicker">Display idea</p>
         <p>{object.displayIdea}</p>
       </aside>
     </section>
 
-    {gallery.length > 0 && (
-      <section class="gallery shell" aria-label="Object gallery">
-        {gallery.map((asset) => <AssetFrame asset={asset} />)}
-      </section>
-    )}
-
-    <section class="details-commerce shell">
-      <div class="details-block">
-        <p class="section-kicker">Details</p>
-        <dl>
-          <div><dt>Edition</dt><dd>{object.yearEdition}</dd></div>
-          <div><dt>Specifications</dt><dd>{object.specs}</dd></div>
-        </dl>
-      </div>
-
-      <aside class="commerce-card">
-        <p class="section-kicker">Available from</p>
-        <h2>{object.offer.merchant}</h2>
-        <p class="commerce-meta">{price ?? 'Price unavailable'} · {availability}</p>
-        <a class="merchant-link" href={object.offer.url} target="_blank" rel="sponsored noopener noreferrer" data-cpw-event="merchant_click" data-cpw-object={object.slug} data-cpw-merchant={object.offer.merchant}>View at {object.offer.merchant} ↗</a>
-        <p class="verified">Last verified {formatVerifiedDate(object.offer.lastVerified)}</p>
-      </aside>
-    </section>
-
-    {universe && (
-      <section class="universe-relation shell shell--narrow" aria-label={`Part of ${universe.name}`}>
-        <span>Part of</span>
-        <a href={`/universes/${universe.slug}/`}><strong>{universe.name} →</strong></a>
-      </section>
-    )}
-
     <section class="related shell">
-      <div class="section-heading">
-        <p class="section-kicker">Keep exploring</p>
-        <h2>Worth the next click.</h2>
+      <div class="reference-section-heading">
+        <h2>{universe ? 'In the same universe' : 'Keep exploring'}</h2>
+        <a href={universe ? `/universes/${universe.slug}/` : '/objects/'}>View all objects →</a>
       </div>
       <div class="related-grid">
         {related.map((relatedObject) => <ObjectCard object={relatedObject} />)}
